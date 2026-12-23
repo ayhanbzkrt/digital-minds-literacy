@@ -618,7 +618,6 @@
           <button type="button" class="lang-btn" id="langEnBtn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langTrBtn" aria-pressed="false">TR</button>
         </div>
-        <button class="icon-btn" id="exportAuditBtn" type="button" data-i18n="nav_export">Export JSON</button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme"><span id="themeLabel">Light</span></button>
         <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNavLinks" data-i18n="nav_menu">Menu</button>
       </div>
@@ -1639,6 +1638,7 @@
         <div class="grid-2" id="ethicsChecksWrap" style="margin:8px 0;"></div>
         <div class="action-row">
           <button type="button" class="btn btn-primary btn-sm" id="ethCalcBtn" data-i18n="eth_btn">Compute Assurance Score</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportAuditBtn" data-i18n="nav_export">Download Session Report (JSON)</button>
         </div>
         <output class="output-box" id="ethOut" style="margin-bottom:0;"></output>
       </div>
@@ -2131,7 +2131,7 @@ print("\nSummary:\n", df.describe(include='all').fillna('').to_string())</textar
   "nav_run": "6. Runtime Stüdyosu",
   "nav_fw": "7. Matris ve Atölye",
   "nav_ref": "8. Ekosistem",
-  "nav_export": "JSON İndir",
+  "nav_export": "Oturum Raporu İndir (JSON)",
   "nav_menu": "Menü",
   "hero_eye": "Cambridge Digital Minds Fellowship 2027 · Kapsamlı Rehber ve Hesaplamalı Gözlemevi",
   "hero_pill": "60fps Motorlar · Tarayıcıda Gerçek DuckDB / Python / Transformers.js · EN / TR",
@@ -4921,8 +4921,21 @@ print("\nSummary:\n", df.describe(include='all').fillna('').to_string())</textar
       $('tmReset').addEventListener('click', () => { if (tmInt) { clearInterval(tmInt); tmInt = null; } tmRem = tmInit; $('tmDisplay').textContent = fmtT(tmRem); });
 
       $('exportAuditBtn').addEventListener('click', () => {
-        downloadFile('dml-observatory-session-v8.json', JSON.stringify({
-          schema_version: 'dml-observatory-v8', exported_at: new Date().toISOString(), language: lang,
+        downloadFile('digital-minds-session-report.json', JSON.stringify({
+          schema_version: 'dml-observatory-v10', exported_at: new Date().toISOString(), language: lang,
+          step_simulation: typeof SIM !== 'undefined' ? {
+            active_step: SIM.step,
+            step1_model: SIM.s1.model,
+            step1_credence_pct: SIM.s1.cred,
+            step2_credence_pct: Number($('sim2Cred').value),
+            step2_scale_log10: Number($('sim2Scale').value),
+            step3_rounds: SIM.s3.round,
+            step3_coop: SIM.s3.coop,
+            step3_harm: SIM.s3.harm,
+            step3_audits: SIM.s3.audits,
+            step4_safeguards: [...SIM.s4.selected],
+            step5_track: $('sim5TrackSel').value
+          } : null,
           engine1: { preset: e1.preset, tick: e1.t, broadcast: e1.broadcast },
           engine2: { tick: e2.tick, regime: e2.regime, stats: e2.stats },
           engine3_2x2: e3Runs, engine4_dossiers: [...e4Records.values()],
